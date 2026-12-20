@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ocean Harmony — Guest Display Prototype</title>
+<style>
+:root{--ink:#073b4c;--sea:#0a7ea4;--sand:#fff7e8;--coral:#ef476f;--gold:#ffd166;--green:#06d6a0}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,sans-serif;background:linear-gradient(160deg,#073b4c,#0a7ea4 55%,#48cae4);color:white;min-height:100vh;overflow:hidden}
+header{display:flex;justify-content:space-between;align-items:center;padding:28px 42px 8px}h1{font-size:clamp(34px,5vw,64px);margin:0;letter-spacing:-.03em}.sub{opacity:.85;font-size:clamp(16px,2vw,24px)}
+#clock{text-align:right;font-size:clamp(28px,4vw,52px);font-weight:750}#date{opacity:.85;text-align:right}
+#alert{display:none;margin:18px 42px 0;padding:20px 26px;border-radius:22px;background:var(--coral);font-size:clamp(24px,3.4vw,44px);font-weight:850;box-shadow:0 18px 50px #0004}
+main{padding:28px 42px 90px}.screen{display:none;animation:fade .6s}.screen.on{display:block}@keyframes fade{from{opacity:0;transform:translateY(14px)}}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:20px}.card{background:#ffffffdf;color:var(--ink);border-radius:28px;padding:28px;box-shadow:0 18px 50px #0003;min-height:210px}
+.big{font-size:clamp(52px,8vw,110px);font-weight:850;line-height:.95}.label{text-transform:uppercase;letter-spacing:.14em;font-weight:800;color:var(--sea);font-size:14px}
+h2{font-size:clamp(36px,5vw,68px);margin:8px 0 22px}li{font-size:clamp(22px,3vw,36px);margin:14px 0}.small{font-size:18px;opacity:.75}
+#dots{position:fixed;left:0;right:0;bottom:28px;display:flex;justify-content:center;gap:12px}.dot{width:14px;height:14px;border-radius:50%;background:#fff7;cursor:pointer}.dot.on{background:white;transform:scale(1.35)}
+.rip-low{background:var(--green)!important}.rip-mod{background:var(--gold)!important}.rip-high{background:var(--coral)!important;color:white!important}
+footer{position:fixed;bottom:54px;left:42px;right:42px;display:flex;justify-content:space-between;opacity:.85}
+</style></head><body>
+<header><div><h1>Welcome to Ocean Harmony</h1><div class="sub">Dauphin Island, Alabama</div></div><div><div id="clock">--:--</div><div id="date"></div></div></header>
+<div id="alert"></div>
+<main>
+<section class="screen on"><h2>Today on the island</h2><div class="grid">
+<div class="card"><div class="label">Forecast</div><div class="big" id="temp">--°</div><div id="forecast">Loading NWS forecast…</div></div>
+<div class="card" id="ripCard"><div class="label">Rip current risk</div><div class="big" id="rip">—</div><div id="surf">Checking NWS Mobile surf forecast…</div></div>
+<div class="card"><div class="label">Tides · Dauphin Island</div><div id="tides" style="font-size:28px;line-height:1.5">Loading NOAA tides…</div></div>
+</div></section>
+<section class="screen"><h2>Beach safety</h2><div class="grid">
+<div class="card"><div class="label">Flags</div><ul><li>🟩 Low hazard</li><li>🟨 Medium hazard</li><li>🟥 High hazard — stay out</li><li>🟪 Dangerous marine life</li></ul></div>
+<div class="card"><div class="label">If caught in a rip</div><ul><li>Don't fight it</li><li>Float, stay calm</li><li>Swim parallel to shore</li><li>Wave for help</li></ul></div>
+</div></section>
+<section class="screen"><h2>Nearby eats</h2><div class="grid" id="food"></div><p class="small">All on Dauphin Island · Hours vary by season — check before you go</p></section>
+<section class="screen"><h2>House info</h2><div class="grid">
+<div class="card"><div class="label">Ocean Harmony</div><p style="font-size:30px">4 bedrooms · 4 bathrooms<br>Sleeps 14 · About 200 ft from the beach</p></div>
+<div class="card"><div class="label">Dogs welcome</div><p style="font-size:30px">Enclosed top porch with a latching gate, and a dog-friendly beach out front. Please clean up after your pups.</p></div>
+<div class="card"><div class="label">Wi-Fi</div><p style="font-size:30px">Brightspeed Fiber 600 Mbps<br>Network / password<br><b>[add locally — not in public repo]</b></p></div>
+<div class="card"><div class="label">Trash days</div><p style="font-size:30px">Please bring the bins out to the road <b>Tuesday &amp; Friday afternoon</b> for pickup.</p></div>
+<div class="card"><div class="label">Checkout</div><ul><li>Dishes in dishwasher</li><li>Trash to outside bin</li><li>Lock doors</li><li>Text us you're out</li></ul></div>
+<div class="card"><div class="label">Need help?</div><p style="font-size:30px">Message us through Airbnb / Vrbo<br><br>Emergency: <b>911</b></p></div>
+</div></section>
+</main>
+<footer><span id="updated">Live data: NWS + NOAA</span><span>Tap a dot to jump · auto-rotates</span></footer><div id="dots"></div>
+<script>
+const CONFIG={lat:30.2506,lon:-88.1267,tideStation:"8735180",rotateMs:25000,
+restaurants:[
+{name:"Islanders Restaurant & Bar",note:"1504 Bienville Blvd · Gulf seafood — gumbo, shrimp & grits, blackened redfish · Dogs welcome on the patio"},
+{name:"Pirate's Bar & Grill",note:"918 Bienville Blvd · Gulf seafood, burgers & Bushwackers · In the lighthouse building at the T (moved here Mar 2026)"},
+{name:"Skinner's Seafood",note:"1012 Bienville Blvd · Seafood market & takeout — fresh catch to cook at home, or steamed shrimp to go"},
+{name:"Island Rainbow",note:"1614 Bienville Blvd · Pizza, wings, snowballs & locally made ice cream"},
+{name:"Lighthouse Bakery",note:"919 Chaumont Ave · Bakery & breakfast — baked from scratch each morning, cinnamon rolls & coffee"},
+{name:"Dockside Seafood Restaurant",note:"1102 De Soto Ave · Gulf seafood on Aloe Bay — fresh catch from local fishermen & shrimpers"}
+]};
+const $=id=>document.getElementById(id);
+$("food").innerHTML=CONFIG.restaurants.map(r=>`<div class="card"><div class="label">Restaurant</div><h3 style="font-size:34px">${r.name}</h3><p style="font-size:24px">${r.note}</p></div>`).join("");
+function tick(){const n=new Date();$("clock").textContent=n.toLocaleTimeString([],{hour:"numeric",minute:"2-digit"});$("date").textContent=n.toLocaleDateString([],{weekday:"long",month:"long",day:"numeric"})}tick();setInterval(tick,1000);
+let cur=0;const screens=[...document.querySelectorAll(".screen")];
+screens.forEach((_,i)=>{const d=document.createElement("div");d.className="dot"+(i?"":" on");d.onclick=()=>show(i);$("dots").appendChild(d)});
+function show(i){cur=i;screens.forEach((s,j)=>s.classList.toggle("on",i===j));[...$("dots").children].forEach((d,j)=>d.classList.toggle("on",i===j))}
+setInterval(()=>show((cur+1)%screens.length),CONFIG.rotateMs);
+async function j(u){const r=await fetch(u,{headers:{Accept:"application/geo+json"}});if(!r.ok)throw Error(r.status);return r.json()}
+async function weather(){try{
+ const p=await j(`https://api.weather.gov/points/${CONFIG.lat},${CONFIG.lon}`);
+ const f=await j(p.properties.forecast),per=f.properties.periods[0];
+ $("temp").textContent=per.temperature+"°"+per.temperatureUnit;
+ $("forecast").innerHTML=`<b>${per.name}:</b> ${per.shortForecast}<br>Wind ${per.windSpeed} ${per.windDirection} · Rain ${per.probabilityOfPrecipitation.value??0}%`;
+ const a=await j(`https://api.weather.gov/alerts/active?point=${CONFIG.lat},${CONFIG.lon}`);
+ const hits=a.features.filter(x=>/rip current|high surf|coastal flood/i.test(x.properties.event));
+ if(hits.length){$("alert").style.display="block";$("alert").textContent="⚠ "+hits.map(x=>x.properties.headline||x.properties.event).join(" · ")}
+}catch(e){$("forecast").textContent="Forecast temporarily unavailable — check weather.gov/mob"}}
+async function surf(){try{
+ const list=await j("https://api.weather.gov/products/types/SRF/locations/MOB");
+ const prod=await j(list["@graph"][0]["@id"]),txt=prod.productText;
+ const m=txt.match(/Rip Current Risk\*\.+(\w+)/i),s=txt.match(/Surf Height\.+([^\n]+)/i);
+ if(m){$("rip").textContent=m[1];$("ripCard").className="card rip-"+(m[1].toLowerCase().startsWith("h")?"high":m[1].toLowerCase().startsWith("m")?"mod":"low")}
+ if(s)$("surf").textContent="Surf height "+s[1].trim();
+}catch(e){$("surf").textContent="See the beach flags and weather.gov/beach/mob"}}
+async function tides(){try{
+ const d=new Date(),ymd=d.toISOString().slice(0,10).replaceAll("-","");
+ const u=`https://api.tidesandcurrents.noaa.gov/api/prod/datagetter?begin_date=${ymd}&range=48&station=${CONFIG.tideStation}&product=predictions&datum=MLLW&time_zone=lst_ldt&interval=hilo&units=english&format=json`;
+ const t=await j(u);$("tides").innerHTML=t.predictions.slice(0,4).map(x=>`${x.type==="H"?"▲ High":"▼ Low"} ${new Date(x.t.replace(" ","T")).toLocaleTimeString([],{hour:"numeric",minute:"2-digit"})} · ${(+x.v).toFixed(1)} ft`).join("<br>");
+}catch(e){$("tides").textContent="Tide predictions temporarily unavailable"}}
+function refresh(){weather();surf();tides();$("updated").textContent="Updated "+new Date().toLocaleTimeString([],{hour:"numeric",minute:"2-digit"})+" · NWS + NOAA"}
+refresh();setInterval(refresh,15*60*1000);
+// Remote content control: when hosted, check for a new version of this file every 5 min.
+if(location.protocol.startsWith("http"))setInterval(async()=>{try{const r=await fetch(location.href,{method:"HEAD",cache:"no-store"});const tag=r.headers.get("etag")||r.headers.get("last-modified");if(window._tag&&tag&&tag!==window._tag)location.reload();window._tag=tag}catch(e){}},5*60*1000);
+</script></body></html>
