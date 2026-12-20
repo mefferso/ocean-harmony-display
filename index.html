@@ -70,7 +70,7 @@ footer{display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;margin
 <section class="card" id="weather">
   <div class="wx-top">
     <div class="wx-main">
-      <div id="wxIcon">☀️</div>
+      <div id="wxIcon">🌤️</div>
       <div>
         <div id="temp">--°F</div>
         <div id="condition">Loading NWS forecast…</div>
@@ -223,16 +223,16 @@ if(ss){const s=ss.toLocaleTimeString([],{hour:"numeric",minute:"2-digit"});$("su
 
 /* ---------- live data (NWS + NOAA), same engine as before ---------- */
 async function j(u){const r=await fetch(u,{headers:{Accept:"application/geo+json"}});if(!r.ok)throw Error(r.status);return r.json()}
-function wxIcon(txt){txt=(txt||"").toLowerCase();
+function wxIcon(txt,isDay){txt=(txt||"").toLowerCase(); const night=isDay===false;
   if(/thunder|storm/.test(txt))return "⛈️"; if(/rain|shower|drizzle/.test(txt))return "🌧️";
   if(/snow|sleet|ice/.test(txt))return "🌨️"; if(/fog|haze/.test(txt))return "🌫️";
-  if(/mostly cloudy|overcast/.test(txt))return "☁️"; if(/partly|mostly sunny/.test(txt))return "⛅";
-  if(/cloud/.test(txt))return "☁️"; if(/clear|sunny/.test(txt))return "☀️"; return "🌤️"}
+  if(/mostly cloudy|overcast/.test(txt))return "☁️"; if(/partly|mostly sunny|mostly clear/.test(txt))return night?"🌙":"⛅";
+  if(/cloud/.test(txt))return "☁️"; if(/clear|sunny/.test(txt))return night?"🌙":"☀️"; return night?"🌙":"🌤️"}
 const dirs=["N","NNE","NE","ENE","E","ESE","SE","SSE","S","SSW","SW","WSW","W","WNW","NW","NNW"];
 async function weather(){try{
  const p=await j(`https://api.weather.gov/points/${CONFIG.lat},${CONFIG.lon}`);
  const f=await j(p.properties.forecast),pers=f.properties.periods,per=pers[0];
- window._nwsPers=pers; window._nwsShort=per.shortForecast;
+ window._nwsPers=pers; window._nwsShort=per.shortForecast; window._isDay=per.isDaytime;
  // Render the forecast periods into the Weather panel (NWS section)
  $("fcPeriods").innerHTML=pers.slice(0,4).map(q=>`<div class="pcard"><div class="label">${q.name}</div><h3>${q.temperature}°${q.temperatureUnit}</h3><p>${q.shortForecast}<br>Wind ${q.windDirection} ${q.windSpeed} · Rain ${q.probabilityOfPrecipitation.value??0}%</p></div>`).join("");
  // High / Low from today's daytime + nighttime periods
@@ -250,7 +250,7 @@ async function weather(){try{
    if(o.temperature.value!=null){
      $("temp").textContent=Math.round(o.temperature.value*9/5+32)+"°F";
      $("condition").textContent=(o.textDescription||per.shortForecast)+" · Live from NWS";
-     $("wxIcon").textContent=wxIcon(o.textDescription||per.shortForecast);
+     $("wxIcon").textContent=wxIcon(o.textDescription||per.shortForecast, per.isDaytime);
      if(o.windSpeed.value!=null){const mph=Math.round(o.windSpeed.value*0.621371),d=o.windDirection.value;
        $("wind").textContent=(d!=null?dirs[Math.round(d/22.5)%16]+" ":"")+mph+" mph"}
      done=true;
@@ -259,7 +259,7 @@ async function weather(){try{
  if(!done){
    $("temp").textContent=per.temperature+"°"+per.temperatureUnit;
    $("condition").textContent=per.shortForecast+" · NWS forecast";
-   $("wxIcon").textContent=wxIcon(per.shortForecast);
+   $("wxIcon").textContent=wxIcon(per.shortForecast, per.isDaytime);
    $("wind").textContent=per.windDirection+" "+per.windSpeed;
  }
  applyTempestHome(); // Tempest overrides current conditions when fresh
@@ -327,6 +327,7 @@ function renderTempest(ageMin){const t=tempestData;if(!t)return;
  $("tpUpdated").textContent=(tempestStale?"⚠ Station data may be stale — ":"")+"Tempest at the house · Observed "+when+" · Updated "+Math.max(0,Math.round(ageMin))+" min ago";
 }
 function applyTempestHome(){const t=tempestData;if(!t||tempestStale||t.air_temp_f==null)return;
+ $("wxIcon").textContent=wxIcon(window._nwsShort||"", window._isDay);
  $("temp").textContent=Math.round(t.air_temp_f)+"°F";
  $("condition").textContent=(window._nwsShort||"Right now")+" · Live from our weather station";
  if(t.wind_avg_mph!=null){const dir=t.wind_direction_cardinal||"";
