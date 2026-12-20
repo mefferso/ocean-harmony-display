@@ -292,14 +292,14 @@ async function tides(){try{
    workflow from the WeatherFlow API — no token ever reaches this page).
    Falls back silently to the NWS behavior above if the file is
    missing or stale; guests just see the clean NWS version. ---------- */
-let tempestData=null, tempestStale=true;
+let tempestData=null, tempestStale=true, tempestAgeMin=9999;
 function fmtT(v){return v==null?"—":Math.round(v)+"°F"}
 async function loadTempest(){try{
  const r=await fetch("data/tempest.json?ts="+Date.now(),{cache:"no-store"});
  if(!r.ok)throw Error(r.status);
  tempestData=await r.json();
  const ageMin=tempestData.timestamp_epoch?(Date.now()/1000-tempestData.timestamp_epoch)/60:9999;
- tempestStale=ageMin>20;
+ tempestAgeMin=ageMin; tempestStale=ageMin>20;
  renderTempest(ageMin); applyTempestHome();
 }catch(e){tempestData=null;tempestStale=true}}
 function renderTempest(ageMin){const t=tempestData;if(!t)return;
@@ -326,7 +326,7 @@ function renderTempest(ageMin){const t=tempestData;if(!t)return;
  const when=t.timestamp_epoch?new Date(t.timestamp_epoch*1000).toLocaleTimeString([],{hour:"numeric",minute:"2-digit"}):"";
  $("tpUpdated").textContent=(tempestStale?"⚠ Station data may be stale — ":"")+"Tempest at the house · Observed "+when+" · Updated "+Math.max(0,Math.round(ageMin))+" min ago";
 }
-function applyTempestHome(){const t=tempestData;if(!t||tempestStale||t.air_temp_f==null)return;
+function applyTempestHome(){const t=tempestData;if(!t||tempestAgeMin>90||t.air_temp_f==null)return; // House station wins on the home card up to 90 min old — a distant NWS obs can be 10+ degrees off; the Weather panel still flags staleness at >20 min.
  $("wxIcon").textContent=wxIcon(window._nwsShort||"", window._isDay);
  $("temp").textContent=Math.round(t.air_temp_f)+"°F";
  $("condition").textContent=(window._nwsShort||"Right now")+" · Live from our weather station";
