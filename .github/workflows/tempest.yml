@@ -1,0 +1,99 @@
+name: Tempest data
+
+on:
+  schedule:
+    - cron: "*/5 * * * *"
+  workflow_dispatch:
+  push:
+    paths:
+      - ".github/workflows/tempest.yml"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: tempest-data
+  cancel-in-progress: false
+
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fetch Tempest observations and write data/tempest.json
+        env:
+          TEMPEST_TOKEN: ${{ secrets.TEMPEST }}
+        run: |
+          python3 - <<'PY'
+          import json, os, sys, urllib.request, datetime
+          token = os.environ.get("TEMPEST_TOKEN", "").strip()
+          if not token:
+              print("TEMPEST secret is empty or not configured for this repo")
+              sys.exit(1)
+          url = "https://swd.weatherflow.com/swd/rest/observations/station/135442?token=" + token
+          req = urllib.request.Request(url, headers={"Accept": "application/json"})
+          try:
+              with urllib.request.urlopen(req, timeout=30) as r:
+                  data = json.load(r)
+          except urllib.error.HTTPError as e:
+              print("WeatherFlow API HTTP error:", e.code)
+              sys.exit(1)
+          obs_list = data.get("obs") or []
+          if not obs_list:
+              print("No observations returned")
+              sys.exit(1)
+          o = obs_list[0]
+          def f(key):
+              v = o.get(key)
+              return float(v) if isinstance(v, (int, float)) else None
+          def cf(v):  # celsius to fahrenheit
+              return round(v * 9/5 + 32, 1) if v is not None else None
+          def mph(v):  # m/s to mph
+              return round(v * 2.23694, 1) if v is not None else None
+          def mi(v):  # km to miles
+              return round(v * 0.621371, 1) if v is not None else None
+          deg = f("wind_direction")
+          dirs = ["N","NNE","NE","ENE","E","ESE","SE","SSE","S","SSW","SW","WSW","W","WNW","NW","NNW"]
+          cardinal = dirs[round(deg/22.5) % 16] if deg is not None else None
+          precip_mm = f("precip_accum_local_day")
+          if precip_mm is None:
+              precip_mm = f("precip_accum_last_1hr")
+          out = {
+              "station_id": 135442,
+              "timestamp_epoch": o.get("timestamp_epoch"),
+              "air_temp_f": cf(f("air_temperature")),
+              "feels_like_f": cf(f("feels_like")),
+              "heat_index_f": cf(f("heat_index")),
+              "wind_chill_f": cf(f("wind_chill")),
+              "relative_humidity": f("relative_humidity"),
+              "dew_point_f": cf(f("dew_point")),
+              "wind_avg_mph": mph(f("wind_avg")),
+              "wind_gust_mph": mph(f("wind_gust")),
+              "wind_lull_mph": mph(f("wind_lull")),
+              "wind_direction_deg": deg,
+              "wind_direction_cardinal": cardinal,
+              "station_pressure_mb": f("station_pressure"),
+              "sea_level_pressure_mb": f("sea_level_pressure"),
+              "precip_today_in": round(precip_mm/25.4, 2) if precip_mm is not None else None,
+              "lightning_strike_count_last_1hr": o.get("lightning_strike_count_last_1hr"),
+              "lightning_strike_count_last_3hr": o.get("lightning_strike_count_last_3hr"),
+              "lightning_last_distance_mi": mi(f("lightning_strike_last_distance")),
+              "lightning_last_epoch": o.get("lightning_strike_last_epoch"),
+              "fetched_at": datetime.datetime.now(datetime.timezone.utc).isoformat()
+          }
+          os.makedirs("data", exist_ok=True)
+          with open("data/tempest.json", "w") as fh:
+              json.dump(out, fh, indent=2)
+          print("Wrote data/tempest.json:", {k: out[k] for k in ("air_temp_f","relative_humidity","wind_avg_mph","wind_gust_mph","lightning_strike_count_last_1hr")})
+          PY
+      - name: Commit tempest.json if changed
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add data/tempest.json
+          if git diff --cached --quiet; then
+            echo "No change in tempest.json"
+          else
+            git commit -m "Update Tempest data"
+            git push
+          fi

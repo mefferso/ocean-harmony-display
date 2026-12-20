@@ -98,12 +98,12 @@ footer{display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;margin
   <button class="tile" data-panel="beachPanel"><svg viewBox="0 0 24 24"><path d="M2 8c2-1.6 4-1.6 6 0s4 1.6 6 0 4-1.6 6 0"/><path d="M2 13c2-1.6 4-1.6 6 0s4 1.6 6 0 4-1.6 6 0"/><path d="M2 18c2-1.6 4-1.6 6 0s4 1.6 6 0 4-1.6 6 0"/></svg><span>Beach &amp; tides</span></button>
   <button class="tile" data-panel="foodPanel"><svg viewBox="0 0 24 24"><path d="M6 3v7a2 2 0 0 0 2 2v9"/><path d="M6 3v5M10 3v5a2 2 0 0 1-2 2"/><path d="M18 3c-1.8 1.2-2.6 3.4-2.6 6 0 2 .8 3 2.6 3v9"/><path d="M18 3v18"/></svg><span>Restaurants</span></button>
   <button class="tile" data-panel="todoPanel"><svg viewBox="0 0 24 24"><path d="M12 21s-6.5-5.4-6.5-10.4A6.5 6.5 0 0 1 12 4a6.5 6.5 0 0 1 6.5 6.6C18.5 15.6 12 21 12 21z"/><circle cx="12" cy="10.5" r="2.4"/></svg><span>Things to do</span></button>
-  <button class="tile" data-panel="wifiPanel"><svg viewBox="0 0 24 24"><path d="M3 10a13 13 0 0 1 18 0"/><path d="M6.2 13.6a8.5 8.5 0 0 1 11.6 0"/><path d="M9.4 17a4 4 0 0 1 5.2 0"/><circle cx="12" cy="19.8" r=".6" fill="currentColor"/></svg><span>Wi-Fi</span></button>
+  <button class="tile" data-panel="weatherPanel"><svg viewBox="0 0 24 24"><circle cx="8" cy="8" r="3.2"/><path d="M8 2.5v1.6M2.5 8h1.6M4 4l1.1 1.1M12 4l-1.1 1.1"/><path d="M10 20h8.5a3.5 3.5 0 0 0 .6-6.95A5.5 5.5 0 0 0 8.6 14 3.8 3.8 0 0 0 10 20z"/></svg><span>Weather</span></button>
   <button class="tile" data-panel="housePanel"><svg viewBox="0 0 24 24"><path d="M4 11.5 12 4l8 7.5"/><path d="M6 10v9h12v-9"/><path d="M10 19v-5h4v5"/></svg><span>House guide</span></button>
   <button class="tile" data-panel="contactsPanel"><svg viewBox="0 0 24 24"><path d="M5 4h4l1.5 4.5L8 10a12 12 0 0 0 6 6l1.5-2.5L20 15v4a1.8 1.8 0 0 1-2 2A17 17 0 0 1 3 6a1.8 1.8 0 0 1 2-2z"/></svg><span>Contacts</span></button>
 </nav>
 
-<footer><span id="updated">Live data: NWS + NOAA</span><span>Beach photo: USGS, public domain</span></footer>
+<footer><span id="updated">Live data: Tempest + NWS + NOAA</span><span>Beach photo: USGS, public domain</span></footer>
 </div>
 
 <!-- ============ BEACH & TIDES ============ -->
@@ -138,14 +138,20 @@ footer{display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;margin
   </div>
 </section>
 
-<!-- ============ WI-FI ============ -->
-<section class="panel" id="wifiPanel">
+<!-- ============ WEATHER (Tempest + NWS) ============ -->
+<section class="panel" id="weatherPanel">
   <button class="backbtn">← Back</button>
-  <h2>Wi-Fi</h2>
+  <h2>Weather</h2>
+  <div class="label" style="text-transform:uppercase;letter-spacing:.12em;font-weight:800;color:var(--teal);font-size:15px;margin-bottom:10px">Right now at the house — Tempest</div>
   <div class="grid">
-    <div class="pcard"><div class="label">Internet</div><h3>Brightspeed Fiber</h3><p>600 Mbps fiber at the house.</p></div>
-    <div class="pcard"><div class="label">Network / password</div><p><b>[add locally — not in public repo]</b></p><p>The network name and password are on the card next to this display.</p></div>
+    <div class="pcard"><div class="label">Temperature</div><h3 id="tpTemp">—</h3><p id="tpFeelsWrap"><span id="tpFeelsLabel">Feels like</span>: <b id="tpFeels">—</b></p></div>
+    <div class="pcard"><div class="label">Humidity</div><h3 id="tpRH">—</h3><p id="tpDewWrap">Dew point: <b id="tpDew">—</b></p></div>
+    <div class="pcard"><div class="label">Wind</div><h3 id="tpWind">—</h3><p id="tpWindSub">—</p></div>
+    <div class="pcard"><div class="label">Lightning</div><h3 id="tpLightning">—</h3><p id="tpLightningSub">—</p></div>
   </div>
+  <p class="note" id="tpUpdated">Loading live station data…</p>
+  <div class="label" style="text-transform:uppercase;letter-spacing:.12em;font-weight:800;color:var(--teal);font-size:15px;margin:26px 0 10px">Forecast — National Weather Service</div>
+  <div class="grid" id="fcPeriods"><div class="pcard"><p>Loading NWS forecast…</p></div></div>
 </section>
 
 <!-- ============ HOUSE GUIDE ============ -->
@@ -156,6 +162,7 @@ footer{display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;margin
     <div class="pcard"><div class="label">Ocean Harmony</div><p>4 bedrooms · 4 bathrooms<br>Sleeps 14 · About 200 ft from the beach</p></div>
     <div class="pcard"><div class="label">Dogs welcome</div><p>Enclosed top porch with a latching gate, and a dog-friendly beach out front. Please clean up after your pups.</p></div>
     <div class="pcard"><div class="label">Trash days</div><p>Please bring the bins out to the road <b>Tuesday &amp; Friday afternoon</b> for pickup.</p></div>
+    <div class="pcard"><div class="label">Wi-Fi</div><h3>Brightspeed Fiber</h3><p>600 Mbps fiber at the house.</p><p>Network / password: <b>[add locally — not in public repo]</b><br>The network name and password are on the card next to this display.</p></div>
     <div class="pcard"><div class="label">Checkout</div><ul><li>Dishes in dishwasher</li><li>Trash to outside bin</li><li>Lock doors</li><li>Text us you're out</li></ul></div>
   </div>
 </section>
@@ -225,6 +232,9 @@ const dirs=["N","NNE","NE","ENE","E","ESE","SE","SSE","S","SSW","SW","WSW","W","
 async function weather(){try{
  const p=await j(`https://api.weather.gov/points/${CONFIG.lat},${CONFIG.lon}`);
  const f=await j(p.properties.forecast),pers=f.properties.periods,per=pers[0];
+ window._nwsPers=pers; window._nwsShort=per.shortForecast;
+ // Render the forecast periods into the Weather panel (NWS section)
+ $("fcPeriods").innerHTML=pers.slice(0,4).map(q=>`<div class="pcard"><div class="label">${q.name}</div><h3>${q.temperature}°${q.temperatureUnit}</h3><p>${q.shortForecast}<br>Wind ${q.windDirection} ${q.windSpeed} · Rain ${q.probabilityOfPrecipitation.value??0}%</p></div>`).join("");
  // High / Low from today's daytime + nighttime periods
  let hi=null,lo=null;
  pers.slice(0,2).forEach(q=>{if(q.isDaytime)hi=q.temperature;else lo=q.temperature});
@@ -252,6 +262,7 @@ async function weather(){try{
    $("wxIcon").textContent=wxIcon(per.shortForecast);
    $("wind").textContent=per.windDirection+" "+per.windSpeed;
  }
+ applyTempestHome(); // Tempest overrides current conditions when fresh
  const a=await j(`https://api.weather.gov/alerts/active?point=${CONFIG.lat},${CONFIG.lon}`);
  const hits=a.features.filter(x=>/rip current|high surf|coastal flood/i.test(x.properties.event));
  if(hits.length){$("alert").style.display="block";$("alert").textContent="⚠ "+hits.map(x=>x.properties.headline||x.properties.event).join(" · ")}
@@ -277,8 +288,52 @@ async function tides(){try{
  const u=`https://api.tidesandcurrents.noaa.gov/api/prod/datagetter?begin_date=${ymd}&range=48&station=${CONFIG.tideStation}&product=predictions&datum=MLLW&time_zone=lst_ldt&interval=hilo&units=english&format=json`;
  const t=await j(u);$("tides").innerHTML=t.predictions.slice(0,4).map(x=>`${x.type==="H"?"▲ High":"▼ Low"} ${new Date(x.t.replace(" ","T")).toLocaleTimeString([],{hour:"numeric",minute:"2-digit"})} · ${(+x.v).toFixed(1)} ft`).join("<br>");
 }catch(e){$("tides").textContent="Tide predictions temporarily unavailable"}}
-function refresh(){weather();surf();tides();$("updated").textContent="Updated "+new Date().toLocaleTimeString([],{hour:"numeric",minute:"2-digit"})+" · Live data: NWS + NOAA"}
-refresh();setInterval(refresh,15*60*1000);
+/* ---------- Tempest realtime (data/tempest.json, written by a GitHub Actions
+   workflow from the WeatherFlow API — no token ever reaches this page).
+   Falls back silently to the NWS behavior above if the file is
+   missing or stale; guests just see the clean NWS version. ---------- */
+let tempestData=null, tempestStale=true;
+function fmtT(v){return v==null?"—":Math.round(v)+"°F"}
+async function loadTempest(){try{
+ const r=await fetch("data/tempest.json?ts="+Date.now(),{cache:"no-store"});
+ if(!r.ok)throw Error(r.status);
+ tempestData=await r.json();
+ const ageMin=tempestData.timestamp_epoch?(Date.now()/1000-tempestData.timestamp_epoch)/60:9999;
+ tempestStale=ageMin>20;
+ renderTempest(ageMin); applyTempestHome();
+}catch(e){tempestData=null;tempestStale=true}}
+function renderTempest(ageMin){const t=tempestData;if(!t)return;
+ $("tpTemp").textContent=fmtT(t.air_temp_f);
+ // Label feels-like correctly: Heat index when it's the driver in heat,
+ // Wind chill when it's the driver in cold, otherwise plain "Feels like".
+ let lab="Feels like", fv=t.feels_like_f;
+ if(t.heat_index_f!=null&&t.air_temp_f>=80&&fv!=null&&Math.abs(fv-t.heat_index_f)<2){lab="Heat index"}
+ else if(t.wind_chill_f!=null&&t.air_temp_f<=60&&fv!=null&&Math.abs(fv-t.wind_chill_f)<2){lab="Wind chill"}
+ $("tpFeelsLabel").textContent=lab; $("tpFeels").textContent=fmtT(fv);
+ $("tpRH").textContent=t.relative_humidity==null?"—":Math.round(t.relative_humidity)+"%";
+ if(t.dew_point_f!=null){$("tpDewWrap").style.display="";$("tpDew").textContent=fmtT(t.dew_point_f)}else{$("tpDewWrap").style.display="none"}
+ const dir=t.wind_direction_cardinal||"";
+ $("tpWind").textContent=(dir?dir+" ":"")+(t.wind_avg_mph==null?"—":Math.round(t.wind_avg_mph)+" mph");
+ $("tpWindSub").textContent="Gusts "+(t.wind_gust_mph==null?"—":Math.round(t.wind_gust_mph)+" mph")+(t.wind_lull_mph!=null?" · Lulls "+Math.round(t.wind_lull_mph)+" mph":"");
+ const c1=t.lightning_strike_count_last_1hr, c3=t.lightning_strike_count_last_3hr;
+ if(c1==null&&c3==null){$("tpLightning").textContent="—";$("tpLightningSub").textContent="Lightning data unavailable"}
+ else if(!c1&&!c3){$("tpLightning").textContent="None detected";$("tpLightningSub").textContent="No lightning detected recently"}
+ else{$("tpLightning").textContent=c1+" strike"+(c1===1?"":"s")+" in the last hour";
+   let s=c3!=null?"Strikes in last 3 hours: "+c3:"";
+   if(t.lightning_last_distance_mi!=null)s+=(s?" · ":"")+"Last strike "+t.lightning_last_distance_mi+" mi away";
+   if(t.lightning_last_epoch)s+=(s?" · ":"")+"at "+new Date(t.lightning_last_epoch*1000).toLocaleTimeString([],{hour:"numeric",minute:"2-digit"});
+   $("tpLightningSub").textContent=s||"—"}
+ const when=t.timestamp_epoch?new Date(t.timestamp_epoch*1000).toLocaleTimeString([],{hour:"numeric",minute:"2-digit"}):"";
+ $("tpUpdated").textContent=(tempestStale?"⚠ Station data may be stale — ":"")+"Tempest at the house · Observed "+when+" · Updated "+Math.max(0,Math.round(ageMin))+" min ago";
+}
+function applyTempestHome(){const t=tempestData;if(!t||tempestStale||t.air_temp_f==null)return;
+ $("temp").textContent=Math.round(t.air_temp_f)+"°F";
+ $("condition").textContent=(window._nwsShort||"Right now")+" · Live from our weather station";
+ if(t.wind_avg_mph!=null){const dir=t.wind_direction_cardinal||"";
+   $("wind").textContent=(dir?dir+" ":"")+Math.round(t.wind_avg_mph)+" mph"+(t.wind_gust_mph!=null?" · Gusts "+Math.round(t.wind_gust_mph):"")}
+}
+function refresh(){weather();surf();tides();$("updated").textContent="Updated "+new Date().toLocaleTimeString([],{hour:"numeric",minute:"2-digit"})+" · Live data: Tempest + NWS + NOAA"}
+refresh();loadTempest();setInterval(refresh,15*60*1000);setInterval(loadTempest,2*60*1000);
 // Remote content control: when hosted, check for a new version of this file every 5 min.
 if(location.protocol.startsWith("http"))setInterval(async()=>{try{const r=await fetch(location.href,{method:"HEAD",cache:"no-store"});const tag=r.headers.get("etag")||r.headers.get("last-modified");if(window._tag&&tag&&tag!==window._tag)location.reload();window._tag=tag}catch(e){}},5*60*1000);
 </script></body></html>
