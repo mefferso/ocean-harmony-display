@@ -60,7 +60,7 @@ jobs:
               precip_mm = f("precip_accum_last_1hr")
           out = {
               "station_id": 135442,
-              "timestamp_epoch": o.get("timestamp_epoch"),
+              "timestamp_epoch": o.get("timestamp_epoch") or o.get("timestamp"),
               "air_temp_f": cf(f("air_temperature")),
               "feels_like_f": cf(f("feels_like")),
               "heat_index_f": cf(f("heat_index")),
