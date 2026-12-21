@@ -1,16 +1,16 @@
 {
   "station_id": 135442,
-  "timestamp_epoch": 1797806537,
-  "air_temp_f": 54.0,
-  "feels_like_f": 54.0,
-  "heat_index_f": 54.0,
-  "wind_chill_f": 54.0,
+  "timestamp_epoch": 1797816914,
+  "air_temp_f": 54.7,
+  "feels_like_f": 54.7,
+  "heat_index_f": 54.7,
+  "wind_chill_f": 54.7,
   "relative_humidity": 77.0,
-  "dew_point_f": 46.9,
-  "wind_avg_mph": 6.0,
-  "wind_gust_mph": 8.3,
-  "wind_lull_mph": 4.5,
-  "wind_direction_deg": 58.0,
+  "dew_point_f": 47.7,
+  "wind_avg_mph": 5.1,
+  "wind_gust_mph": 6.3,
+  "wind_lull_mph": 3.1,
+  "wind_direction_deg": 76.0,
   "wind_direction_cardinal": "ENE",
   "station_pressure_mb": 1020.2,
   "sea_level_pressure_mb": 1021.3,
@@ -19,5 +19,5 @@
   "lightning_strike_count_last_3hr": 0,
   "lightning_last_distance_mi": 23.0,
   "lightning_last_epoch": 1797276124,
-  "fetched_at": "2026-12-20T22:43:16.740809+00:00"
+  "fetched_at": "2026-12-21T01:35:54.707906+00:00"
 }
